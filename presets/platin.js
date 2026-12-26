@@ -1,4 +1,3 @@
-window.PRESETS = window.PRESETS || {};
 window.PRESETS.platin = {
   name: "Pokémon Platin",
   gen: 4,
