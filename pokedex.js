@@ -3,7 +3,7 @@
 const API = "https://pokeapi.co/api/v2/";
 const CSV = "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
 const GEN = window.PRESETS.platin.gen || 4;
-const MAXDEX = [0,151,251,386,493,649,721,809,905,1025][GEN];
+const NATIVE = [0,151,251,386,493,649,721,809,905,1025][GEN]; // Dex-Größe des Originalspiels
 const ROMAN = ["","i","ii","iii","iv","v","vi","vii","viii","ix"];
 
 // Angriffstyp: [deutsch, Farbe, sehr effektiv, nicht sehr effektiv, wirkungslos]
@@ -18,12 +18,10 @@ const T = {
  dragon:["Drache","#5b35d6","dragon","steel"], dark:["Unlicht","#5f4c41","psychic ghost","fighting dark steel"],
  steel:["Stahl","#75758f","ice rock","fire water electric steel"]
 };
-if (GEN >= 6) {
-  T.fairy = ["Fee","#c66a90","fighting dragon dark","fire poison steel"];
-  T.poison[2] += " fairy"; T.steel[2] += " fairy";
-  T.fighting[3] += " fairy"; T.bug[3] += " fairy"; T.dark[3] += " fairy"; T.dragon[4] = "fairy";
-  T.ghost[3] = "dark"; T.dark[3] = "fighting dark fairy";
-}
+T.fairy = ["Fee","#c66a90","fighting dragon dark","fire poison steel"];
+T.poison[2] += " fairy"; T.steel[2] += " fairy";
+T.fighting[3] += " fairy"; T.bug[3] += " fairy"; T.dark[3] += " fairy"; T.dragon[4] = "fairy";
+if (GEN >= 6) { T.ghost[3] = "dark"; T.dark[3] = "fighting dark fairy"; }
 const has = (list, x) => (list || "").split(" ").includes(x);
 const factor = (atk, defs) => defs.reduce((f, d) => f * (has(T[atk][4], d) ? 0 : has(T[atk][2], d) ? 2 : has(T[atk][3], d) ? .5 : 1), 1);
 
@@ -46,7 +44,7 @@ async function loadNames() {
     try { localStorage.setItem("dex-de", JSON.stringify(list)); } catch {}
   }
   names = list;
-  data.innerHTML = list.slice(0, MAXDEX).map(n => `<option value="${n}">`).join("");
+  data.innerHTML = list.map(n => `<option value="${n}">`).join("");
   return list;
 }
 // Tippfehler-Abstand für "Meintest du"
@@ -80,9 +78,9 @@ async function evolutions(node, list) {
   const rows = [];
   for (const next of node.evolves_to) {
     const from = idOf(node.species.url), to = idOf(next.species.url);
-    if (from <= MAXDEX && to <= MAXDEX) {
+    if (list[from - 1] && list[to - 1]) {
       const ways = [...new Set(await Promise.all(next.evolution_details.map(how)))];
-      rows.push(`<li><button data-mon="${list[from - 1]}">${list[from - 1]}</button> zu <button data-mon="${list[to - 1]}">${list[to - 1]}</button><small>${ways.join(" oder ")}</small></li>`);
+      rows.push(`<li><button data-mon="${list[from - 1]}">${list[from - 1]}</button> zu <button data-mon="${list[to - 1]}">${list[to - 1]}</button><small>${ways.join(" oder ")}${to > NATIVE ? " (neuer als das Spiel)" : ""}</small></li>`);
     }
     rows.push(...await evolutions(next, list));
   }
@@ -105,30 +103,31 @@ async function show(input) {
     const list = await loadNames();
     const id = list.findIndex(n => n && norm(n) === norm(input)) + 1;
     if (!id) {
-      const close = list.slice(0, MAXDEX).map(n => [distance(norm(input), norm(n)), n]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+      const close = list.filter(Boolean).map(n => [distance(norm(input), norm(n)), n]).sort((a, b) => a[0] - b[0]).slice(0, 3);
       const p = document.createElement("p"); p.textContent = `„${input}“ kenne ich nicht. Meintest du:`;
       return shell(p.outerHTML + close.map(c => `<button data-mon="${c[1]}">${c[1]}</button> `).join("") + "<p>Zum Übernehmen den Namen in der Tabelle ändern.</p>");
     }
     const [mon, species] = await Promise.all([get("pokemon/" + id), get("pokemon-species/" + id)]);
     // Werte und Typen auf den Stand der Spielgeneration zurücksetzen
     const past = arr => (arr || []).map(p => ({ ...p, gen: ROMAN.indexOf(p.generation.name.split("-")[1]) }))
-      .filter(p => p.gen >= GEN).sort((a, b) => b.gen - a.gen);
+      .filter(p => id <= NATIVE && p.gen >= GEN).sort((a, b) => b.gen - a.gen);
     const types = (past(mon.past_types).pop()?.types || mon.types).map(t => t.type.name);
     const stats = Object.fromEntries(mon.stats.map(s => [s.stat.name, s.base_stat]));
     past(mon.past_stats).forEach(p => p.stats.forEach(s => { if (s.stat.name in stats) stats[s.stat.name] = s.base_stat; }));
     const group = (title, items) => `<h3>${title}</h3><p>${items.join(" ") || "keine"}</p>`;
-    const defense = test => Object.keys(T).map(t => [t, factor(t, types)]).filter(x => test(x[1])).map(([t, f]) => chip(t, f === 4 ? " ×4" : f === .25 ? " ×¼" : ""));
+    const known = Object.keys(T).filter(t => t !== "fairy" || GEN >= 6 || types.includes("fairy"));
+    const defense = test => known.map(t => [t, factor(t, types)]).filter(x => test(x[1])).map(([t, f]) => chip(t, f === 4 ? " ×4" : f === .25 ? " ×¼" : ""));
     const chain = await evolutions((await get(species.evolution_chain.url)).chain, list);
     if (request !== latest) return;
     const gen4 = mon.sprites.versions?.["generation-iv"]?.platinum?.front_default;
     const label = { hp: "KP", attack: "Angriff", defense: "Verteidigung", "special-attack": "Sp.-Angriff", "special-defense": "Sp.-Vert.", speed: "Initiative" };
     shell(`<h2>${list[id - 1]} <small>Nr. ${id}</small></h2>
-      <img src="${gen4 || mon.sprites.front_default}" alt="${list[id - 1]}" width="120" height="120">
+      <img src="${gen4 || mon.sprites.front_default || mon.sprites.other?.["official-artwork"]?.front_default}" alt="${list[id - 1]}" width="120" height="120">
       <p>${types.map(t => chip(t)).join(" ")}</p>
       ${group("Schwach gegen", defense(f => f > 1))}
       ${group("Resistent gegen", defense(f => f > 0 && f < 1))}
       ${group("Immun gegen", defense(f => f === 0))}
-      ${group("Eigene Typen sind sehr effektiv gegen", Object.keys(T).filter(d => types.some(a => has(T[a][2], d))).map(t => chip(t)))}
+      ${group("Eigene Typen sind sehr effektiv gegen", known.filter(d => types.some(a => has(T[a][2], d))).map(t => chip(t)))}
       <h3>Basiswerte (Summe ${Object.values(stats).reduce((a, b) => a + b, 0)})</h3>
       ${Object.entries(stats).map(([k, v]) => `<div class="stat"><span>${label[k]}</span><b>${v}</b><meter max="180" value="${v}"></meter></div>`).join("")}
       <h3>Entwicklungen</h3><ul>${chain.join("") || "<li>Entwickelt sich nicht.</li>"}</ul>
