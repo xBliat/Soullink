@@ -44,3 +44,6 @@ aside li.done{opacity:.55}
 #login[hidden]{display:none}
 .locked nav,.locked #stats,.locked #names,.locked main{display:none}
 #status{color:var(--muted);margin:6px 0;font-size:.85rem}
+/* Rechter Spieler spiegelbildlich zum linken */
+.pair .s1 .info,.pair .s1 .check{align-self:flex-end}
+.pair .s1 .check{flex-direction:row-reverse}
