@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soullink-Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Soullink-Tracker</h1>
+  <nav><button id="edit">Bearbeiten</button><button id="new">Neuer Versuch</button><button id="theme">Hell / Dunkel</button></nav>
+</header>
+<p id="status" role="status"></p>
+<div id="login" hidden>
+  <input id="email" type="email" placeholder="E-Mail" autocomplete="username">
+  <input id="password" type="password" placeholder="Passwort" autocomplete="current-password">
+  <button id="signin">Anmelden</button>
+</div>
+<section id="stats"></section>
+<div id="names"></div>
+<main>
+  <section><h2>Routen</h2><ol id="routes"></ol><button id="add">Route hinzufügen</button></section>
+  <aside><h2>Orden und Liga</h2><ol id="milestones"></ol></aside>
+</main>
+<script src="presets/platin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

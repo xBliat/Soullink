@@ -1,0 +1,46 @@
+:root{color-scheme:light;--bg:#e9ecf2;--card:#fff;--ink:#1c2233;--muted:#606a80;--line:#c9cfdc;--a:#2f6fb5;--b:#b0487a;--soul:#b8901f;--dead:#b3263a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151a28;--card:#1f2638;--ink:#e8ebf4;--muted:#9ea7bd;--line:#343e57;--a:#6aaaf0;--b:#e584b3;--soul:#e3bd4d;--dead:#ff6b7d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151a28;--card:#1f2638;--ink:#e8ebf4;--muted:#9ea7bd;--line:#343e57;--a:#6aaaf0;--b:#e584b3;--soul:#e3bd4d;--dead:#ff6b7d}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1150px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+h1,h2,h3,b{font-family:"Barlow Semi Condensed",system-ui,sans-serif;margin:0}
+h3{font-size:1.1rem;flex:1}
+ol{list-style:none;padding:0;margin:8px 0}
+header,nav,#stats,#names,.head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+button{cursor:pointer}button:disabled{opacity:.35}
+:focus-visible{outline:2px solid var(--soul);outline-offset:2px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--dead)}
+#stats{margin:14px 0}
+#stats div{flex:1 1 110px;background:var(--card);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column}
+#stats span,small{color:var(--muted);font-size:.85rem}
+#stats b{font-size:2rem}
+#stats .cap{flex-grow:2;border:2px solid var(--soul)}
+main{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
+aside{position:sticky;top:8px;max-height:100vh;overflow:auto}
+li{background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.pair{display:grid;grid-template-columns:1fr minmax(90px,200px) 1fr;gap:0 4px;margin-top:6px}
+.side{display:flex;flex-direction:column;gap:4px}
+.side input:not([type=checkbox]){border-left:4px solid var(--a);font-weight:600}
+.s1 input:not([type=checkbox]){border-left-color:var(--b)}
+.check{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
+/* Die Seelenverbindung: goldene Linie, bei Tod rot und gerissen */
+.link{position:relative;height:38px;display:flex;justify-content:center;padding:0 10px}
+.link::before{content:"";position:absolute;inset:18px 0 auto;border-top:3px solid var(--soul)}
+.link input{position:relative;width:100%;text-align:center;border-radius:20px;border-color:var(--soul)}
+.lost .link::before{border-top:3px dashed var(--dead)}.lost .link input{border-color:var(--dead)}
+.lost .side input:not([type=checkbox]){text-decoration:line-through;color:var(--muted)}
+.missed{opacity:.55}
+aside li{display:flex;align-items:center;gap:10px}
+.who{flex:1;display:flex;flex-direction:column;min-width:0}
+aside b{font-size:1.5rem}aside input[type=number]{width:64px}
+aside li.done{opacity:.55}
+#names label{margin-bottom:10px}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{position:static;max-height:none;order:-1}
+#milestones{display:flex;overflow-x:auto;gap:8px}#milestones li{flex:0 0 190px}
+.pair{grid-template-columns:1fr 1fr;gap:8px}.link{grid-column:1/-1;grid-row:1}}
+#login{display:grid;gap:8px;max-width:320px;margin:40px auto}
+#login[hidden]{display:none}
+.locked nav,.locked #stats,.locked #names,.locked main{display:none}
+#status{color:var(--muted);margin:6px 0;font-size:.85rem}
