@@ -2,8 +2,7 @@
 (() => {
 const API = "https://pokeapi.co/api/v2/";
 const CSV = "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
-const GEN = window.PRESETS.platin.gen || 4;
-const NATIVE = [0,151,251,386,493,649,721,809,905,1025][GEN]; // Dex-Größe des Originalspiels
+let GEN = 4, NATIVE = 493; // richtet sich nach dem aktiven Preset
 const ROMAN = ["","i","ii","iii","iv","v","vi","vii","viii","ix"];
 
 // Angriffstyp: [deutsch, Farbe, sehr effektiv, nicht sehr effektiv, wirkungslos]
@@ -21,7 +20,6 @@ const T = {
 T.fairy = ["Fee","#c66a90","fighting dragon dark","fire poison steel"];
 T.poison[2] += " fairy"; T.steel[2] += " fairy";
 T.fighting[3] += " fairy"; T.bug[3] += " fairy"; T.dark[3] += " fairy"; T.dragon[4] = "fairy";
-if (GEN >= 6) { T.ghost[3] = "dark"; T.dark[3] = "fighting dark fairy"; }
 const has = (list, x) => (list || "").split(" ").includes(x);
 const factor = (atk, defs) => defs.reduce((f, d) => f * (has(T[atk][4], d) ? 0 : has(T[atk][2], d) ? 2 : has(T[atk][3], d) ? .5 : 1), 1);
 
@@ -97,6 +95,10 @@ const shell = html => dialog.innerHTML = `<button data-close>Schließen</button>
 let latest = 0;
 async function show(input) {
   const request = ++latest;
+  GEN = window.PRESETS[state.preset || "platin"].gen;
+  NATIVE = [0,151,251,386,493,649,721,809,905,1025][GEN];
+  T.ghost[3] = GEN >= 6 ? "dark" : "dark steel";
+  T.dark[3] = GEN >= 6 ? "fighting dark fairy" : "fighting dark steel fairy";
   shell("<p>Lädt …</p>");
   if (!dialog.open) dialog.showModal();
   try {
