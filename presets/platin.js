@@ -1,4 +1,4 @@
-window.PRESETS.platin = {
+window.PRESETS = window.PRESETS || {};
   name: "Pokémon Platin",
   gen: 4,
   routes: ["Zweiblattdorf","Route 201","Wahrheitsufer","Route 202","Route 218","Route 204","Route 203","Erzelingen-Tor","Route 207","Erzelingen-Mine","Verwüsteter Pfad","Windkraftwerk","Route 205","Ewigwald","Route 211","Kraterberg","Ewigenau","Route 206","Route 208","Herzhofen","Auen von Flori","Route 209","Turm","Trostu Ruine","Route 210","Route 214","Maniac-Höhle","Kühnheitsufer","Route 213","Weideburg","Safarizone","Route 212"],
