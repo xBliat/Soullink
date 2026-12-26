@@ -12,7 +12,7 @@ commit = op => { const before = state.preset; original(s => { if (s.preset === b
 
 const bar = document.createElement("div");
 bar.id = "runs";
-bar.innerHTML = '<select aria-label="Generation"></select><select aria-label="Edition"></select><button id="openrun"></button><button id="fill">Fehlende Routen ergänzen</button>';
+bar.innerHTML = '<select aria-label="Generation"></select><select aria-label="Edition"></select><button id="openrun"></button><button id="fill">Fehlende Routen ergänzen</button><button id="wipe">Run löschen</button>';
 document.querySelector("#stats").before(bar);
 const [gen, ed, open, fill] = bar.children;
 
@@ -51,6 +51,14 @@ fill.onclick = () => {
   commit(s => s.routes.push(...structuredClone(missing)));
   render();
 };
+
+bar.querySelector?.("#wipe")?.addEventListener("click", () => {
+  const id = active(state);
+  if (!confirm(`Aktuellen Run (${P[id].name}) wirklich löschen? Fänge, Tode, Orden, eigene Routen und der Versuchszähler gehen für euch beide verloren.`)) return;
+  const empty = blank(id);
+  commit(s => Object.assign(s, structuredClone(empty)));
+  render();
+});
 
 let shown;
 function sync() {

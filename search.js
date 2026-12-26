@@ -4,7 +4,7 @@ const routes = document.querySelector("#routes");
 const box = document.createElement("div");
 box.id = "search";
 box.innerHTML = '<input type="search" placeholder="Pokémon oder Spitzname suchen" aria-label="Pokémon oder Spitzname suchen"><p role="status" hidden>Kein Pokémon gefunden.</p>';
-routes.before(box);
+routes.parentElement.querySelector("h2").before(box);
 const [input, empty] = box.children;
 
 function filter() {
